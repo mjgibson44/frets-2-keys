@@ -33,7 +33,7 @@ jobs:
       fail-fast: false
       matrix:
         platform: ${{ fromJSON(inputs.platform == 'both' && '["iOS","macOS"]' || format('["{0}"]', inputs.platform)) }}
-    runs-on: macos-26
+    runs-on: xcode-27  # GitHub's Xcode 27 image (Apple Silicon, macOS 27)
     timeout-minutes: 45
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -46,9 +46,8 @@ jobs:
           xcode-version: latest-stable
 
       # Apple requires the iOS 27 / macOS 27 SDK (Xcode 27) for uploads from
-      # April 2027 and warns now (ITMS-90725). GitHub's macOS images only have
-      # Xcode 26 so far, so stop here rather than ship an old-SDK build. Until the
-      # images catch up, upload from a Mac with Xcode 27.
+      # April 2027 and warns now (ITMS-90725). The job runs on GitHub's
+      # `xcode-27` image; this stops an upload if it ever lands on anything older.
       - name: Require Xcode 27 for uploads
         run: |
           xcode=$(xcodebuild -version | awk 'NR==1{print $2}')
